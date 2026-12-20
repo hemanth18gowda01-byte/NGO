@@ -20,13 +20,13 @@ contract NGORegistry {
         uint256 blockTime;
     }
 
-    mapping(string => Registry) public nameToRegistry;
+    mapping(address => Registry) public addressToRegistry;
 
-    function registryNGO(string memory _nameOfNGO, address _addressOfNGO, bytes32 _documentReference) public {
+    function registryNGO(string memory _addressOfUser, address _addressOfNGO, bytes32 _documentReference) public {
         if (_addressOfNGO != address(0) && _documentReference != bytes32(0)) {
-            nameToRegistry[_nameOfNGO] = Registry({
+            addressToRegistry[_addressOfNGO] = Registry({
                 addressOfNGO: _addressOfNGO,
-                nameOfNGO: _nameOfNGO,
+                nameOfNGO: _addressOfUser,
                 documentReference: _documentReference,
                 verificationStatus: VerificationStatus.Null,
                 activeStatus: false,
@@ -39,7 +39,7 @@ contract NGORegistry {
 
     function updateRegistryNGO(string memory _nameOfNGO, bytes32 _documentReference, address _addressOfNGO) public {
         if (_addressOfNGO != address(0) && _documentReference != bytes32(0)) {
-            nameToRegistry[_nameOfNGO] = Registry({
+            addressToRegistry[_addressOfNGO] = Registry({
                 addressOfNGO: _addressOfNGO,
                 nameOfNGO: _nameOfNGO,
                 documentReference: _documentReference,
@@ -52,60 +52,60 @@ contract NGORegistry {
         }
     }
 
-    function setNGOVerficationOfInput(string memory _nameOfNGO) public returns (bytes32) {
-        bool verifiedSuccess = _stepOneVerificationOfNGO(_nameOfNGO);
+    function setNGOVerficationOfInput(address _addressOfNGO) public returns (bytes32) {
+        bool verifiedSuccess = _stepOneVerificationOfNGO(_addressOfNGO);
         if (verifiedSuccess) {
-            nameToRegistry[_nameOfNGO].verificationStatus = VerificationStatus.Pending;
+            addressToRegistry[_addressOfNGO].verificationStatus = VerificationStatus.Pending;
         } else {
-            nameToRegistry[_nameOfNGO].verificationStatus = VerificationStatus.Rejected;
+            addressToRegistry[_addressOfNGO].verificationStatus = VerificationStatus.Rejected;
         }
-        return nameToRegistry[_nameOfNGO].documentReference;
+        return addressToRegistry[_addressOfNGO].documentReference;
     }
 
-    function setFinalVerfication(string memory _nameOfNGO, VerificationStatus _verificationStatus) external {
-        if (nameToRegistry[_nameOfNGO].verificationStatus == VerificationStatus.Pending) {
-            nameToRegistry[_nameOfNGO].verificationStatus = _verificationStatus;
+    function setFinalVerfication(address _addressOfNGO, VerificationStatus _verificationStatus) external {
+        if (addressToRegistry[_addressOfNGO].verificationStatus == VerificationStatus.Pending) {
+            addressToRegistry[_addressOfNGO].verificationStatus = _verificationStatus;
         }
     }
 
-    function setNGOActive(string memory _nameOfNGO) public {
-        if (nameToRegistry[_nameOfNGO].verificationStatus == VerificationStatus.Success) {
-            if (!nameToRegistry[_nameOfNGO].activeStatus) {
-                nameToRegistry[_nameOfNGO].activeStatus = true;
+    function setNGOActive(address _addressOfNGO) public {
+        if (addressToRegistry[_addressOfNGO].verificationStatus == VerificationStatus.Success) {
+            if (!addressToRegistry[_addressOfNGO].activeStatus) {
+                addressToRegistry[_addressOfNGO].activeStatus = true;
             }
         }
     }
 
-    function getNGO(string memory _nameOfNGO)
+    function getNGO(address _addressOfNGO)
         public
         view
         returns (address, string memory, bytes32, VerificationStatus, bool, uint256)
     {
         return (
-            nameToRegistry[_nameOfNGO].addressOfNGO,
-            nameToRegistry[_nameOfNGO].nameOfNGO,
-            nameToRegistry[_nameOfNGO].documentReference,
-            nameToRegistry[_nameOfNGO].verificationStatus,
-            nameToRegistry[_nameOfNGO].activeStatus,
-            nameToRegistry[_nameOfNGO].blockTime
+            addressToRegistry[_addressOfNGO].addressOfNGO,
+            addressToRegistry[_addressOfNGO].nameOfNGO,
+            addressToRegistry[_addressOfNGO].documentReference,
+            addressToRegistry[_addressOfNGO].verificationStatus,
+            addressToRegistry[_addressOfNGO].activeStatus,
+            addressToRegistry[_addressOfNGO].blockTime
         );
     }
 
-    function isVerifiedNGO(string memory _nameOfUser) public view returns (bool) {
-        return nameToRegistry[_nameOfUser].activeStatus;
+    function isVerifiedNGO(address _addressOfNGO) public view returns (bool) {
+        return addressToRegistry[_addressOfNGO].activeStatus;
     }
 
-    function _stepOneVerificationOfNGO(string memory _nameOfUser) internal view returns (bool) {
-        if (nameToRegistry[_nameOfUser].addressOfNGO == address(0)) {
+    function _stepOneVerificationOfNGO(address _addressOfNGO) internal view returns (bool) {
+        if (addressToRegistry[_addressOfNGO].addressOfNGO == address(0)) {
             return false;
         }
-        if (nameToRegistry[_nameOfUser].documentReference == bytes32(0)) {
+        if (addressToRegistry[_addressOfNGO].documentReference == bytes32(0)) {
             return false;
         }
-        if (nameToRegistry[_nameOfUser].verificationStatus != VerificationStatus.Null) {
+        if (addressToRegistry[_addressOfNGO].verificationStatus != VerificationStatus.Null) {
             return false;
         }
-        if (nameToRegistry[_nameOfUser].activeStatus == true) {
+        if (addressToRegistry[_addressOfNGO].activeStatus == true) {
             return false;
         }
         return true;
