@@ -47,9 +47,20 @@ contract ResourceRegistry {
         }
     }
 
-    function updateResourcec() public {}
+    function updateResource(
+        bytes32 resourceId,
+        uint256 _quantityOfResource,
+        uint256 _uintOfMeasurement,
+        bool _statusOfResource,
+        bytes32 _documentReference
+    ) public {
+        resourceIdToInfo[resourceId].quantityOfResource = _quantityOfResource;
+        resourceIdToInfo[resourceId].uintOfMeasurement = _uintOfMeasurement;
+        resourceIdToInfo[resourceId].statusOfResource = _statusOfResource;
+        resourceIdToInfo[resourceId].documentReference = _documentReference;
+    }
 
-    function transferResource() public {}
+    //function transferResource() public {}
 
     function getResource(bytes32 _resourceId) public view returns (ResourceStorage memory) {
         return resourceIdToInfo[_resourceId];
