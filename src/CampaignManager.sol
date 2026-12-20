@@ -77,21 +77,7 @@ contract CampaignManager {
         campainIdToInfo[_campaignId].statusOfCampign = _statusOfCampaign;
     }
 
-    function getCampaign(bytes32 _campaignId)
-        public
-        view
-        returns (bytes32, address, string memory, bytes32, uint256, uint256, uint256, uint256, bool)
-    {
-        return (
-            campainIdToInfo[_campaignId].campaignId,
-            campainIdToInfo[_campaignId].addressOfNGO,
-            campainIdToInfo[_campaignId].campaignName,
-            campainIdToInfo[_campaignId].description,
-            campainIdToInfo[_campaignId].targetedRevenue,
-            campainIdToInfo[_campaignId].campaignStartingTime,
-            campainIdToInfo[_campaignId].campaignEndingTime,
-            campainIdToInfo[_campaignId].campaignBlockTime,
-            campainIdToInfo[_campaignId].statusOfCampign
-        );
+    function getCampaign(bytes32 _campaignId) public view returns (CampaignInfo memory) {
+        return (campainIdToInfo[_campaignId]);
     }
 }
