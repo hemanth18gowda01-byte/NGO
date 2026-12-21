@@ -65,7 +65,11 @@ contract DonationVault {
         }
     }
 
-    function getDonation() public {}
+    function getDonation(bytes32 _campaignId) public view returns (CampaignManager.CampaignInfo memory) {
+        return campaignManager.getCampaign(_campaignId);
+    }
 
-    function getCampaignRaised() public {}
+    function getCampaignRaised(bytes32 _campaignId) public view returns (uint256) {
+        return campaignManager.campainIdToInfo[_campaignId].balanceAmount;
+    }
 }
