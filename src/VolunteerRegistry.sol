@@ -10,13 +10,13 @@ contract VolunteerRegistry {
         campaignManager = CampaignManager(_addressOfCampaignManager);
     }
 
-    struct VolunteerInfo{
+    struct VolunteerInfo {
         address volunteerAddress;
         bytes32 volunteerId;
         bool registrationStatus;
     }
-    
-    struct OpportunityInfo{
+
+    struct OpportunityInfo {
         bytes32 opportunityId;
         address addressOfNGO;
         bytes32 description;
@@ -24,5 +24,9 @@ contract VolunteerRegistry {
         bool status;
     }
 
-    
+    function registerVolunteer() public {}
+    function createOpportunity() public {}
+    function joinOpportunity() public {}
+    function verifyParticipation() public view returns (OpportunityInfo memory) {}
+    function getVolunteer() public view returns (VolunteerInfo memory) {}
 }
