@@ -9,4 +9,20 @@ contract VolunteerRegistry {
     constructor(address _addressOfCampaignManager) {
         campaignManager = CampaignManager(_addressOfCampaignManager);
     }
+
+    struct VolunteerInfo{
+        address volunteerAddress;
+        bytes32 volunteerId;
+        bool registrationStatus;
+    }
+    
+    struct OpportunityInfo{
+        bytes32 opportunityId;
+        address addressOfNGO;
+        bytes32 description;
+        uint256 requiredNumberOfParticipants;
+        bool status;
+    }
+
+    
 }
