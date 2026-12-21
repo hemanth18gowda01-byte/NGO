@@ -1,28 +1,75 @@
 //SPDX-License-Identifier:MIT
 pragma solidity ^0.8.35;
 
+import {CampaignManager} from "./CampaignManager.sol";
+
 contract FundAllocation {
+    error FundAllocation__OnlyAdminCanChange();
+
+    CampaignManager public campaignManager;
+
+    constructor(address _addressOfCampaignManager) {
+        campaignManager = CampaignManager(_addressOfCampaignManager);
+    }
+
+    enum FundAllocationStatus {
+        Pending,
+        Approved,
+        Rejected,
+        Released
+    }
+
     struct FundAllocationInfo {
         bytes32 allocationId;
         bytes32 campaignId;
         address addressOfNGO;
         address recipientWalletAddress;
         uint256 proposedAmount;
-        string description;
         bytes32 documentReference;
-        bool approvalStatus;
-        bool releaseStatus;
+        FundAllocationStatus fundAllocationStatus;
     }
 
     mapping(bytes32 => FundAllocationInfo) public fundAllocationIdToInfo;
 
-    function proposeAllocation() public {}
+    function proposeAllocation(
+        bytes32 _campaignId,
+        address _recipientWalletAddress,
+        uint256 _proposedAmount,
+        bytes32 _documentReference
+    ) public {
+        if (campaignManager.campainIdToInfo[_campaignId].addressOfNGO == msg.sender) {
+            bytes32 _allocationId = keccak256(
+                abi.encodePacked(
+                    _campaignId, _recipientWalletAddress, _proposedAmount, _documentReference, block.timestamp
+                )
+            );
+            fundAllocationIdToInfo[_allocationId] = FundAllocationInfo({
+                allocationId: _allocationId,
+                campaignId: _campaignId,
+                addressOfNGO: msg.sender,
+                recipientWalletAddress: _recipientWalletAddress,
+                proposedAmount: _proposedAmount,
+                documentReference: _documentReference,
+                fundAllocationStatus: FundAllocationStatus.Pending
+            });
+        } else {
+            revert FundAllocation__OnlyAdminCanChange();
+        }
+    }
 
-    function approveAllocation() public {}
+    function approveAllocation(bytes32 _allocationId) public {
+        fundAllocationIdToInfo[_allocationId].fundAllocationStatus = FundAllocationStatus.Approved;
+    }
 
-    function rejectAllocation() public {}
+    function rejectAllocation(bytes32 _allocationId) public {
+        fundAllocationIdToInfo[_allocationId].fundAllocationStatus = FundAllocationStatus.Rejected;
+    }
 
-    function releaseAllocation() public {}
+    function releaseAllocation(bytes32 _allocationId) public {
+        fundAllocationIdToInfo[_allocationId].fundAllocationStatus = FundAllocationStatus.Released;
+    }
 
-    function getAllocation() public {}
+    function getAllocation(bytes32 _allocationId) public view returns (FundAllocationInfo memory) {
+        return fundAllocationIdToInfo[_allocationId];
+    }
 }
