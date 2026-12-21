@@ -4,7 +4,7 @@ pragma solidity ^0.8.35;
 import {NGORegistry} from "./NGORegistry.sol";
 
 contract ResourceRegistry {
-    error InvalidInput();
+    error ResourceRegistry__InvalidInput();
 
     NGORegistry public ngoRegistry;
 
@@ -43,7 +43,7 @@ contract ResourceRegistry {
                 documentReference: _documentReference
             });
         } else {
-            revert InvalidInput();
+            revert ResourceRegistry__InvalidInput();
         }
     }
 

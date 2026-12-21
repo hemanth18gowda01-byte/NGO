@@ -4,7 +4,7 @@ pragma solidity ^0.8.35;
 import {NGORegistry} from "./NGORegistry.sol";
 
 contract CampaignManager {
-    error AlreadyInProcess();
+    error CampaignManager___AlreadyInProcess();
 
     NGORegistry public ngoRegistry;
 
@@ -18,6 +18,7 @@ contract CampaignManager {
         uint256 campaignEndingTime;
         uint256 campaignBlockTime;
         bool statusOfCampign;
+        uint256 balanceAmount;
     }
 
     mapping(bytes32 => CampaignInfo) public campainIdToInfo;
@@ -50,7 +51,8 @@ contract CampaignManager {
                 campaignStartingTime: _campaignStartingTime,
                 campaignEndingTime: _campaignEndingTime,
                 campaignBlockTime: block.timestamp,
-                statusOfCampign: false
+                statusOfCampign: false,
+                balanceAmount: 0
             });
         }
     }
@@ -59,7 +61,7 @@ contract CampaignManager {
         if (!campainIdToInfo[_campaignId].statusOfCampign) {
             campainIdToInfo[_campaignId].statusOfCampign = true;
         } else {
-            revert AlreadyInProcess();
+            revert CampaignManager___AlreadyInProcess();
         }
     }
 

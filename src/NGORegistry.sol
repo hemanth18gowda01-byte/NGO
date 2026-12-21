@@ -2,7 +2,7 @@
 pragma solidity ^0.8.35;
 
 contract NGORegistry {
-    error InvalidInputs();
+    error NGOregistry__InvalidInputs();
 
     enum VerificationStatus {
         Null,
@@ -33,7 +33,7 @@ contract NGORegistry {
                 blockTime: block.timestamp
             });
         } else {
-            revert InvalidInputs();
+            revert NGOregistry__InvalidInputs();
         }
     }
 
@@ -48,7 +48,7 @@ contract NGORegistry {
                 blockTime: block.timestamp
             });
         } else {
-            revert InvalidInputs();
+            revert NGOregistry__InvalidInputs();
         }
     }
 

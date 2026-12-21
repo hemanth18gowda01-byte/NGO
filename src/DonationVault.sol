@@ -1,7 +1,19 @@
 //SPDX-License-Identifier:MIT
 pragma solidity ^0.8.35;
 
+import {CampaignManager} from "./CampaignManager.sol";
+
 contract DonationVault {
+    error DonationVault__paymentFailed();
+    error DonationVault__paymentSuccessful();
+    error DonationVault__RefundFailed();
+
+    CampaignManager public campaignManager;
+
+    constructor(address _addressOfCampaignManager) {
+        campaignManager = CampaignManager(_addressOfCampaignManager);
+    }
+
     enum RefundStatus {
         Null,
         Success,
@@ -13,15 +25,45 @@ contract DonationVault {
         bytes32 donationId;
         bytes32 campaignId;
         address addressOfNGO;
+        address donarAddress;
+        uint256 donatedAmount;
         uint256 timestamp;
         RefundStatus refundStatus;
     }
 
-    mapping(bytes32 => DonationInfo) public donationIdToInfo;
+    mapping(address => DonationInfo) public donationIdToInfo;
 
-    function donate() public {}
+    function donate(bytes32 _campaignId, uint256 _amount) public payable {
+        campaignManager.campainIdToInfo[_campaignId].balanceAmount += _amount;
+        bytes32 id = keccak256(abi.encodePacked(_campaignId, _amount, block.timestamp));
+        address addressOfNGOToDonate = campaignManager.campainIdToInfo[_campaignId].addressOfNGO;
+        donationIdToInfo[msg.sender] = DonationInfo({
+            donationId: id,
+            campaignId: _campaignId,
+            addressOfNGO: addressOfNGOToDonate,
+            donarAddress: msg.sender,
+            donatedAmount: _amount,
+            timestamp: block.timestamp,
+            refundStatus: RefundStatus.Null
+        });
+        if (msg.value >= _amount) {
+            (bool success,) = addressOfNGOToDonate.call{value: _amount}("");
+            if (!success) {
+                revert DonationVault__paymentFailed();
+            }
+            revert DonationVault__paymentSuccessful();
+        }
+    }
 
-    function requestRefund() public {}
+    function requestRefund(uint256 _amount) public {
+        donationIdToInfo[msg.sender].donatedAmount -= _amount;
+        if (bool(donationIdToInfo[msg.sender].donatedAmount)) {
+            (bool success,) = msg.sender.call{value: _amount}("");
+            if (!success) {
+                revert DonationVault__RefundFailed();
+            }
+        }
+    }
 
     function getDonation() public {}
 
