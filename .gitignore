@@ -20,4 +20,5 @@ docs/
 !.env.example
 
 # script
-script/
+script/DeployAll.s.sol
+
