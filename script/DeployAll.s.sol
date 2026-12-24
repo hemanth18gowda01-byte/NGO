@@ -12,7 +12,7 @@ import {VolunteerRegistry} from "../src/VolunteerRegistry.sol";
 
 contract DeployAll is Script {
     function run() external {
-        uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
+        uint256 deployerPrivateKey = uint256(vm.envUint("PRIVATE_KEY"));
 
         vm.startBroadcast(deployerPrivateKey);
 
