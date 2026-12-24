@@ -2,6 +2,7 @@
 pragma solidity ^0.8.35;
 
 import {CampaignManager} from "./CampaignManager.sol";
+import {console2} from "forge-std/console2.sol";
 
 contract VolunteerRegistry {
     error VolunteerRegistry__InvalidInput();
