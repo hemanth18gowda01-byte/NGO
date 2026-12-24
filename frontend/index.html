@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c35">
+  <title>TerraFund — NGO network</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="TerraFund home"><span class="brand-mark"><svg viewBox="0 0 40 40" fill="none"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" stroke="currentColor" stroke-width="2.4"/><path d="m5 12 15 9 15-9M20 21v16M12 8l16 9v9l-8 5" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span>TerraFund<small>NGO NETWORK</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav id="navigation" aria-label="Main navigation"></nav>
+      <div class="side-bottom"><div class="network-card"><span class="network-dot"></span><div><strong>Sepolia network</strong><small>Ethereum testnet</small></div></div><a class="explorer-link" href="https://sepolia.etherscan.io/address/0x84fF2d2Cfa3FFF5c5C66ad9DA67C60696e616D23" target="_blank" rel="noreferrer">View on Etherscan <span>↗</span></a></div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar"><div class="crumb"><button id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation">☰</button><span>Workspace</span><span class="slash">/</span><strong id="crumb-current">Overview</strong></div><div class="top-actions"><span class="chain-pill"><i></i> Sepolia</span><button class="wallet-button transition-colors hover:brightness-110" id="wallet"><span data-icon="wallet"></span><span id="wallet-label">Connect wallet</span></button></div></header>
+      <main id="content"></main>
+      <footer>TerraFund <span>·</span> NGO network workspace <span>·</span> Sepolia testnet</footer>
+    </div>
+  </div>
+  <dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button id="close-modal" aria-label="Close dialog">×</button></div><div id="modal-body"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
