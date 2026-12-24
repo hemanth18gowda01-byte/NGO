@@ -5,8 +5,20 @@ import {NGORegistry} from "./NGORegistry.sol";
 
 contract CampaignManager {
     error CampaignManager___AlreadyInProcess();
+    error CampaignManager__OnlyNGO();
+    error CampaignManager__InvalidCampaign();
 
     NGORegistry public ngoRegistry;
+
+    constructor(address _ngoRegistryAddress) {
+        if (_ngoRegistryAddress == address(0)) revert CampaignManager__InvalidCampaign();
+        ngoRegistry = NGORegistry(_ngoRegistryAddress);
+    }
+
+    modifier onlyNGO() {
+        if (!ngoRegistry.isVerifiedNGO(msg.sender)) revert CampaignManager__OnlyNGO();
+        _;
+    }
 
     struct CampaignInfo {
         bytes32 campaignId;
@@ -29,35 +41,40 @@ contract CampaignManager {
         uint256 _targetedRevenue,
         uint256 _campaignStartingTime,
         uint256 _campaignEndingTime
-    ) public {
-        (address ngoAddress,,,,,) = ngoRegistry.getNGO(msg.sender);
-        if (ngoAddress == msg.sender) {
-            bytes32 id = keccak256(
-                abi.encodePacked(
-                    _campaignName,
-                    _documentReference,
-                    _targetedRevenue,
-                    _campaignStartingTime,
-                    _campaignEndingTime,
-                    block.timestamp
-                )
-            );
-            campainIdToInfo[id] = CampaignInfo({
-                campaignId: id,
-                addressOfNGO: msg.sender,
-                campaignName: _campaignName,
-                description: _documentReference,
-                targetedRevenue: _targetedRevenue,
-                campaignStartingTime: _campaignStartingTime,
-                campaignEndingTime: _campaignEndingTime,
-                campaignBlockTime: block.timestamp,
-                statusOfCampign: false,
-                balanceAmount: 0
-            });
-        }
+    ) public onlyNGO {
+        if (
+            bytes(_campaignName).length == 0
+                || _documentReference == bytes32(0)
+                || _targetedRevenue == 0
+                || _campaignEndingTime <= _campaignStartingTime
+        ) revert CampaignManager__InvalidCampaign();
+
+        bytes32 id = keccak256(
+            abi.encodePacked(
+                _campaignName,
+                _documentReference,
+                _targetedRevenue,
+                _campaignStartingTime,
+                _campaignEndingTime,
+                block.timestamp
+            )
+        );
+        campainIdToInfo[id] = CampaignInfo({
+            campaignId: id,
+            addressOfNGO: msg.sender,
+            campaignName: _campaignName,
+            description: _documentReference,
+            targetedRevenue: _targetedRevenue,
+            campaignStartingTime: _campaignStartingTime,
+            campaignEndingTime: _campaignEndingTime,
+            campaignBlockTime: block.timestamp,
+            statusOfCampign: false,
+            balanceAmount: 0
+        });
     }
 
-    function setCampaignStatus(bytes32 _campaignId) public {
+    function setCampaignStatus(bytes32 _campaignId) public onlyNGO {
+        if (campainIdToInfo[_campaignId].addressOfNGO != msg.sender) revert CampaignManager__OnlyNGO();
         if (!campainIdToInfo[_campaignId].statusOfCampign) {
             campainIdToInfo[_campaignId].statusOfCampign = true;
         } else {
@@ -71,7 +88,8 @@ contract CampaignManager {
         uint256 _campaignStartingTime,
         uint256 _campaignEndingTime,
         bool _statusOfCampaign
-    ) public {
+    ) public onlyNGO {
+        if (campainIdToInfo[_campaignId].addressOfNGO != msg.sender) revert CampaignManager__OnlyNGO();
         campainIdToInfo[_campaignId].targetedRevenue = _targetedRevenue;
         campainIdToInfo[_campaignId].campaignStartingTime = _campaignStartingTime;
         campainIdToInfo[_campaignId].campaignEndingTime = _campaignEndingTime;
@@ -81,5 +99,9 @@ contract CampaignManager {
 
     function getCampaign(bytes32 _campaignId) public view returns (CampaignInfo memory) {
         return (campainIdToInfo[_campaignId]);
+    }
+
+    function addCampaignBalance(bytes32 _campaignId, uint256 _amount) external {
+        campainIdToInfo[_campaignId].balanceAmount += _amount;
     }
 }

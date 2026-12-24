@@ -37,7 +37,7 @@ contract FundAllocation {
         uint256 _proposedAmount,
         bytes32 _documentReference
     ) public {
-        if (campaignManager.campainIdToInfo[_campaignId].addressOfNGO == msg.sender) {
+        if (campaignManager.getCampaign(_campaignId).addressOfNGO == msg.sender) {
             bytes32 _allocationId = keccak256(
                 abi.encodePacked(
                     _campaignId, _recipientWalletAddress, _proposedAmount, _documentReference, block.timestamp

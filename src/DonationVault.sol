@@ -34,9 +34,10 @@ contract DonationVault {
     mapping(address => DonationInfo) public donationIdToInfo;
 
     function donate(bytes32 _campaignId, uint256 _amount) public payable {
-        campaignManager.campainIdToInfo[_campaignId].balanceAmount += _amount;
+        campaignManager.addCampaignBalance(_campaignId, _amount);
         bytes32 id = keccak256(abi.encodePacked(_campaignId, _amount, block.timestamp));
-        address addressOfNGOToDonate = campaignManager.campainIdToInfo[_campaignId].addressOfNGO;
+        CampaignManager.CampaignInfo memory campaign = campaignManager.getCampaign(_campaignId);
+        address addressOfNGOToDonate = campaign.addressOfNGO;
         donationIdToInfo[msg.sender] = DonationInfo({
             donationId: id,
             campaignId: _campaignId,
@@ -57,7 +58,7 @@ contract DonationVault {
 
     function requestRefund(uint256 _amount) public {
         donationIdToInfo[msg.sender].donatedAmount -= _amount;
-        if (bool(donationIdToInfo[msg.sender].donatedAmount)) {
+        if (donationIdToInfo[msg.sender].donatedAmount > 0) {
             (bool success,) = msg.sender.call{value: _amount}("");
             if (!success) {
                 revert DonationVault__RefundFailed();
@@ -70,6 +71,6 @@ contract DonationVault {
     }
 
     function getCampaignRaised(bytes32 _campaignId) public view returns (uint256) {
-        return campaignManager.campainIdToInfo[_campaignId].balanceAmount;
+        return campaignManager.getCampaign(_campaignId).balanceAmount;
     }
 }

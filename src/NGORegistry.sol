@@ -3,6 +3,29 @@ pragma solidity ^0.8.35;
 
 contract NGORegistry {
     error NGOregistry__InvalidInputs();
+    error NGOregistry__OnlyGovernment();
+    error NGOregistry__OnlyNGO();
+
+    address public governmentAddress;
+
+    constructor() {
+        governmentAddress = msg.sender;
+    }
+
+    modifier onlyGovernment() {
+        if (msg.sender != governmentAddress) revert NGOregistry__OnlyGovernment();
+        _;
+    }
+
+    modifier onlyNGO(address _addressOfNGO) {
+        if (msg.sender != _addressOfNGO) revert NGOregistry__OnlyNGO();
+        _;
+    }
+
+    function transferGovernment(address _newGovernmentAddress) public onlyGovernment {
+        if (_newGovernmentAddress == address(0)) revert NGOregistry__InvalidInputs();
+        governmentAddress = _newGovernmentAddress;
+    }
 
     enum VerificationStatus {
         Null,
@@ -37,7 +60,10 @@ contract NGORegistry {
         }
     }
 
-    function updateRegistryNGO(string memory _nameOfNGO, bytes32 _documentReference, address _addressOfNGO) public {
+    function updateRegistryNGO(string memory _nameOfNGO, bytes32 _documentReference, address _addressOfNGO)
+        public
+        onlyNGO(_addressOfNGO)
+    {
         if (_addressOfNGO != address(0) && _documentReference != bytes32(0)) {
             addressToRegistry[_addressOfNGO] = Registry({
                 addressOfNGO: _addressOfNGO,
@@ -62,13 +88,16 @@ contract NGORegistry {
         return addressToRegistry[_addressOfNGO].documentReference;
     }
 
-    function setFinalVerfication(address _addressOfNGO, VerificationStatus _verificationStatus) external {
+    function setFinalVerfication(address _addressOfNGO, VerificationStatus _verificationStatus)
+        external
+        onlyGovernment
+    {
         if (addressToRegistry[_addressOfNGO].verificationStatus == VerificationStatus.Pending) {
             addressToRegistry[_addressOfNGO].verificationStatus = _verificationStatus;
         }
     }
 
-    function setNGOActive(address _addressOfNGO) public {
+    function setNGOActive(address _addressOfNGO) public onlyGovernment {
         if (addressToRegistry[_addressOfNGO].verificationStatus == VerificationStatus.Success) {
             if (!addressToRegistry[_addressOfNGO].activeStatus) {
                 addressToRegistry[_addressOfNGO].activeStatus = true;
