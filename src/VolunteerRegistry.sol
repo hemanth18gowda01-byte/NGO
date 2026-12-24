@@ -69,11 +69,8 @@ contract VolunteerRegistry {
         }
 
         bytes32 volunteerId = keccak256(abi.encodePacked(msg.sender, block.timestamp));
-        addressToVolunteer[msg.sender] = VolunteerInfo({
-            volunteerAddress: msg.sender,
-            volunteerId: volunteerId,
-            registrationStatus: true
-        });
+        addressToVolunteer[msg.sender] =
+            VolunteerInfo({volunteerAddress: msg.sender, volunteerId: volunteerId, registrationStatus: true});
     }
 
     function createOpportunity(bytes32 _description, uint256 _requiredNumberOfParticipants)
@@ -116,22 +113,14 @@ contract VolunteerRegistry {
         opportunityParticipants[_opportunityId].push(msg.sender);
     }
 
-    function verifyParticipation(bytes32 _opportunityId, address _volunteerAddress)
-        public
-        onlyGovernment
-    {
+    function verifyParticipation(bytes32 _opportunityId, address _volunteerAddress) public onlyGovernment {
         if (!joinedOpportunity[_opportunityId][_volunteerAddress]) {
             revert VolunteerRegistry__InvalidInput();
         }
         participationConfirmed[_opportunityId][_volunteerAddress] = true;
     }
 
-    function verifyParticipation(bytes32 _opportunityId)
-        public
-        view
-        onlyNGO
-        returns (uint256)
-    {
+    function verifyParticipation(bytes32 _opportunityId) public view onlyNGO returns (uint256) {
         OpportunityInfo storage opportunity = opportunityIdToInfo[_opportunityId];
         if (opportunity.addressOfNGO != msg.sender) revert VolunteerRegistry__OnlyNGO();
 
@@ -149,11 +138,7 @@ contract VolunteerRegistry {
         return opportunityIdToInfo[opportunities[opportunities.length - 1]];
     }
 
-    function hasConfirmedParticipation(bytes32 _opportunityId, address _volunteerAddress)
-        public
-        view
-        returns (bool)
-    {
+    function hasConfirmedParticipation(bytes32 _opportunityId, address _volunteerAddress) public view returns (bool) {
         return participationConfirmed[_opportunityId][_volunteerAddress];
     }
 

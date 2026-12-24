@@ -8,6 +8,11 @@ contract ResourceRegistry {
 
     NGORegistry public ngoRegistry;
 
+    constructor(address _ngoRegistryAddress) {
+        if (_ngoRegistryAddress == address(0)) revert ResourceRegistry__InvalidInput();
+        ngoRegistry = NGORegistry(_ngoRegistryAddress);
+    }
+
     struct ResourceStorage {
         bytes32 resourceId;
         address addressOfNGO;

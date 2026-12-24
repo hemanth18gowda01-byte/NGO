@@ -7,8 +7,11 @@ contract CampaignManager {
     error CampaignManager___AlreadyInProcess();
     error CampaignManager__OnlyNGO();
     error CampaignManager__InvalidCampaign();
+    error CampaignManager__OnlyGovernment();
+    error CampaignManager__OnlyDonationVault();
 
     NGORegistry public ngoRegistry;
+    address public donationVault;
 
     constructor(address _ngoRegistryAddress) {
         if (_ngoRegistryAddress == address(0)) revert CampaignManager__InvalidCampaign();
@@ -17,6 +20,11 @@ contract CampaignManager {
 
     modifier onlyNGO() {
         if (!ngoRegistry.isVerifiedNGO(msg.sender)) revert CampaignManager__OnlyNGO();
+        _;
+    }
+
+    modifier onlyGovernment() {
+        if (msg.sender != ngoRegistry.governmentAddress()) revert CampaignManager__OnlyGovernment();
         _;
     }
 
@@ -43,9 +51,7 @@ contract CampaignManager {
         uint256 _campaignEndingTime
     ) public onlyNGO {
         if (
-            bytes(_campaignName).length == 0
-                || _documentReference == bytes32(0)
-                || _targetedRevenue == 0
+            bytes(_campaignName).length == 0 || _documentReference == bytes32(0) || _targetedRevenue == 0
                 || _campaignEndingTime <= _campaignStartingTime
         ) revert CampaignManager__InvalidCampaign();
 
@@ -89,7 +95,9 @@ contract CampaignManager {
         uint256 _campaignEndingTime,
         bool _statusOfCampaign
     ) public onlyNGO {
-        if (campainIdToInfo[_campaignId].addressOfNGO != msg.sender) revert CampaignManager__OnlyNGO();
+        if (campainIdToInfo[_campaignId].addressOfNGO != msg.sender) {
+            revert CampaignManager__OnlyNGO();
+        }
         campainIdToInfo[_campaignId].targetedRevenue = _targetedRevenue;
         campainIdToInfo[_campaignId].campaignStartingTime = _campaignStartingTime;
         campainIdToInfo[_campaignId].campaignEndingTime = _campaignEndingTime;
@@ -101,7 +109,16 @@ contract CampaignManager {
         return (campainIdToInfo[_campaignId]);
     }
 
+    function setDonationVault(address _donationVault) external onlyGovernment {
+        if (_donationVault == address(0)) revert CampaignManager__InvalidCampaign();
+        donationVault = _donationVault;
+    }
+
     function addCampaignBalance(bytes32 _campaignId, uint256 _amount) external {
+        if (msg.sender != donationVault) revert CampaignManager__OnlyDonationVault();
+        if (campainIdToInfo[_campaignId].addressOfNGO == address(0)) {
+            revert CampaignManager__InvalidCampaign();
+        }
         campainIdToInfo[_campaignId].balanceAmount += _amount;
     }
 }

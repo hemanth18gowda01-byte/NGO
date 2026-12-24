@@ -4,8 +4,8 @@ pragma solidity ^0.8.35;
 import {CampaignManager} from "./CampaignManager.sol";
 
 contract DonationVault {
-    error DonationVault__paymentFailed();
-    error DonationVault__paymentSuccessful();
+    error DonationVault__PaymentFailed();
+    error DonationVault__InvalidDonation();
     error DonationVault__RefundFailed();
 
     CampaignManager public campaignManager;
@@ -34,10 +34,16 @@ contract DonationVault {
     mapping(address => DonationInfo) public donationIdToInfo;
 
     function donate(bytes32 _campaignId, uint256 _amount) public payable {
-        campaignManager.addCampaignBalance(_campaignId, _amount);
-        bytes32 id = keccak256(abi.encodePacked(_campaignId, _amount, block.timestamp));
+        if (_amount == 0 || msg.value != _amount) revert DonationVault__InvalidDonation();
+
         CampaignManager.CampaignInfo memory campaign = campaignManager.getCampaign(_campaignId);
+        if (campaign.campaignId == bytes32(0) || !campaign.statusOfCampign || campaign.addressOfNGO == address(0)) {
+            revert DonationVault__InvalidDonation();
+        }
+
+        bytes32 id = keccak256(abi.encodePacked(_campaignId, _amount, block.timestamp));
         address addressOfNGOToDonate = campaign.addressOfNGO;
+        campaignManager.addCampaignBalance(_campaignId, _amount);
         donationIdToInfo[msg.sender] = DonationInfo({
             donationId: id,
             campaignId: _campaignId,
@@ -47,12 +53,9 @@ contract DonationVault {
             timestamp: block.timestamp,
             refundStatus: RefundStatus.Null
         });
-        if (msg.value >= _amount) {
-            (bool success,) = addressOfNGOToDonate.call{value: _amount}("");
-            if (!success) {
-                revert DonationVault__paymentFailed();
-            }
-            revert DonationVault__paymentSuccessful();
+        (bool success,) = addressOfNGOToDonate.call{value: _amount}("");
+        if (!success) {
+            revert DonationVault__PaymentFailed();
         }
     }
 
