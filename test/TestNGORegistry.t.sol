@@ -70,4 +70,34 @@ contract TestNGORegistry is Test {
         ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
         ngoRegistry.getNGO(addressOfNgo);
     }
+
+    function testIsVerifiedNGO() public{
+       string memory nameOfNgo = "NGO";
+        address addressOfNgo = makeAddr("NGO");
+        bytes32 documentReference = bytes32("NGO");
+
+        ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
+        ngoRegistry.isVerifiedNGO(addressOfNgo);
+    }
+
+    function testSetNGOVerficationOfInput2() public {
+        string memory nameOfNgo = "NGO";
+        address addressOfNgo = makeAddr("NGO");
+        bytes32 documentReference = bytes32(0);
+        vm.expectRevert(NGORegistry.NGOregistry__InvalidInputs.selector);
+        ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
+
+        ngoRegistry.setNGOVerficationOfInput(addressOfNgo);
+        (,,,NGORegistry.VerificationStatus status,,) = ngoRegistry.getNGO(addressOfNgo);
+        assert(status == NGORegistry.VerificationStatus.Rejected);
+    }
+
+    function testRevertInRegistryNGO() public {
+        string memory nameOfNgo = "NGO";
+        address addressOfNgo = makeAddr("NGO");
+        bytes32 documentReference = bytes32(0);
+
+        vm.expectRevert(NGORegistry.NGOregistry__InvalidInputs.selector);
+        ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
+    }
 }
