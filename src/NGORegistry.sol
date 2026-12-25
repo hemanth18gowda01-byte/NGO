@@ -22,7 +22,7 @@ contract NGORegistry {
         _;
     }
 
-    function transferGovernment(address _newGovernmentAddress) public onlyGovernment {
+    function transferGovernment(address _newGovernmentAddress) external onlyGovernment {
         if (_newGovernmentAddress == address(0)) revert NGOregistry__InvalidInputs();
         governmentAddress = _newGovernmentAddress;
     }

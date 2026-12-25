@@ -112,4 +112,21 @@ contract TestNGORegistry is Test {
 
         ngoRegistry.updateRegistryNGO("NGOanimal", bytes32(0), addressOfNgo);
     }
+
+    function testTransferGovernment() public {
+        vm.prank(msg.sender);
+        address govr = makeAddr("government");
+        ngoRegistry.transferGovernment(govr);
+    }
+
+    function testRevertInTransferGovernment() public {
+        address govr2 = makeAddr("government");
+        address govr1 = makeAddr("msg.sender");
+        vm.prank(msg.sender);
+        vm.expectRevert(NGORegistry.NGOregistry__InvalidInputs.selector);
+        ngoRegistry.transferGovernment(address(0));
+        vm.prank(govr1);
+        vm.expectRevert(NGORegistry.NGOregistry__OnlyGovernment.selector);
+        ngoRegistry.transferGovernment(govr2);
+    }
 }
