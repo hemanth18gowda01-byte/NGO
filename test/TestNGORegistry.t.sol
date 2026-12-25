@@ -71,8 +71,8 @@ contract TestNGORegistry is Test {
         ngoRegistry.getNGO(addressOfNgo);
     }
 
-    function testIsVerifiedNGO() public{
-       string memory nameOfNgo = "NGO";
+    function testIsVerifiedNGO() public {
+        string memory nameOfNgo = "NGO";
         address addressOfNgo = makeAddr("NGO");
         bytes32 documentReference = bytes32("NGO");
 
@@ -88,7 +88,7 @@ contract TestNGORegistry is Test {
         ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
 
         ngoRegistry.setNGOVerficationOfInput(addressOfNgo);
-        (,,,NGORegistry.VerificationStatus status,,) = ngoRegistry.getNGO(addressOfNgo);
+        (,,, NGORegistry.VerificationStatus status,,) = ngoRegistry.getNGO(addressOfNgo);
         assert(status == NGORegistry.VerificationStatus.Rejected);
     }
 
@@ -99,5 +99,17 @@ contract TestNGORegistry is Test {
 
         vm.expectRevert(NGORegistry.NGOregistry__InvalidInputs.selector);
         ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
+    }
+
+    function testRevertInUpdateNGO() public {
+        string memory nameOfNgo = "NGO";
+        address addressOfNgo = makeAddr("NGO");
+        bytes32 documentReference = bytes32("NGO");
+
+        ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
+        vm.prank(addressOfNgo);
+        vm.expectRevert(NGORegistry.NGOregistry__InvalidInputs.selector);
+
+        ngoRegistry.updateRegistryNGO("NGOanimal", bytes32(0), addressOfNgo);
     }
 }
