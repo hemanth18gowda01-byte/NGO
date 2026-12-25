@@ -75,28 +75,6 @@ function toast(message) {
   $("toast").textContent = message; $("toast").style.display="block";
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>$("toast").style.display="none",5000);
 }
-function art() {
-  return `<svg class="hero-art" viewBox="0 0 360 270" fill="none" aria-hidden="true">
-    <defs><radialGradient id="globe"><stop stop-color="#a4cb8b"/><stop offset="1" stop-color="#6eaa78"/></radialGradient><clipPath id="sphere"><circle cx="200" cy="134" r="91"/></clipPath></defs>
-    <circle cx="200" cy="134" r="116" stroke="#a9d09a" stroke-opacity=".25" stroke-dasharray="3 6"/>
-    <circle cx="200" cy="134" r="105" stroke="#a9d09a" stroke-opacity=".3"/>
-    <circle cx="200" cy="134" r="91" fill="url(#globe)"/>
-    <g clip-path="url(#sphere)" stroke="#315f49" stroke-opacity=".42" stroke-width="1.2">
-      <ellipse cx="200" cy="134" rx="35" ry="91"/><ellipse cx="200" cy="134" rx="68" ry="91"/>
-      <path d="M200 43v182M108 134h184M115 99q85 30 170 0M115 169q85-30 170 0M135 68q65 27 130 0M135 200q65-27 130 0"/>
-    </g>
-    <g fill="#d5ed99" stroke="#315d42" stroke-width="1.2" stroke-linejoin="round">
-      <path d="m134 82 20-19 27-5 8 11-11 14-18 3-6 14-17 4-8-9Z"/>
-      <path d="m151 109 21 4 13 15-5 17-12 12-6 26-10-13-4-22-10-18Z"/>
-      <path d="m207 68 18-9 28 10 14 15-10 12-19-2-10 12-18-6-11-11Z"/>
-      <path d="m210 107 18 2 13 16-4 21-12 21-10-8-5-25-10-13Z"/>
-      <path d="m253 154 19 3 9 12-12 10-19-4-5-12Z"/>
-    </g>
-    <ellipse cx="200" cy="134" rx="137" ry="48" transform="rotate(-28 200 134)" stroke="#d5ed99" stroke-opacity=".8" stroke-width="1.5"/>
-    <g fill="#d5ed99"><circle cx="81" cy="169" r="4"/><circle cx="286" cy="52" r="4"/><circle cx="313" cy="122" r="3"/><circle cx="109" cy="48" r="2"/></g>
-    <g stroke="#cde99e" stroke-width="1.5" stroke-linecap="round"><path d="M307 73v12m-6-6h12M96 211v10m-5-5h10"/></g>
-  </svg>`;
-}
 function navigate(next) {
   if (!pages[next]) next="overview";
   page=next; $("crumb-current").textContent=pages[page];
@@ -110,8 +88,8 @@ function empty(title, text, symbol="campaigns", button="") {
 function overview() {
   const stats=[["campaigns","Campaigns saved","campaigns"],["organizations","Organizations saved","organizations"],["volunteering","Opportunities saved","volunteering"]];
   return `<div class="page-heading"><div><h1>Workspace overview</h1><p>Your hub for transparent NGO activity on Ethereum.</p></div></div>
-    <section class="hero"><div class="hero-copy"><span class="hero-tag">NGO NETWORK</span><h2>Funding impact,<br>on chain.</h2><p>Explore campaigns, support causes and coordinate volunteers in one workspace.</p>
-    <div class="hero-actions"><button class="primary" data-page="campaigns">Explore campaigns <span>→</span></button><button class="secondary" data-action="registerNGO">Register NGO</button></div></div>${art()}</section>
+    <section class="welcome"><div><h2>NGO workspace</h2><p>Explore campaigns, manage organizations and coordinate volunteers.</p></div>
+    <div class="welcome-actions"><button class="primary" data-page="campaigns">Explore campaigns</button><button class="secondary" data-action="registerNGO">Register NGO</button></div></section>
     <div class="stats">${stats.map(([key,label,sym])=>`<div class="stat"><span class="stat-icon">${icon(sym)}</span><div><div class="stat-name">${label}</div><div class="stat-value">${records[key].length}</div><div class="stat-note">In this workspace</div></div></div>`).join("")}</div>
     <div class="section-head"><div><div class="section-kicker">CAMPAIGN ACTIVITY</div><h2>Recent campaigns</h2></div><button class="secondary" data-page="campaigns">View all →</button></div>
     ${records.campaigns.length ? '<div id="recent-records" class="record-grid"></div>' : empty("No campaigns saved yet","Load a campaign ID or create one with a verified NGO wallet.","campaigns",'<button class="secondary" data-action="load-campaigns">Load campaign</button>')}
