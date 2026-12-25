@@ -50,4 +50,24 @@ contract TestNGORegistry is Test {
         vm.prank(msg.sender);
         ngoRegistry.setFinalVerfication(addressOfNgo,NGORegistry.VerificationStatus.Success);
     }
+
+    function testSetNGOActive() public{
+        string memory nameOfNgo = "NGO";
+        address addressOfNgo = makeAddr("NGO");
+        bytes32 documentReference = bytes32("NGO");
+
+        ngoRegistry.registryNGO(nameOfNgo,addressOfNgo,documentReference);
+
+        vm.prank(msg.sender);
+        ngoRegistry.setNGOActive(addressOfNgo);
+    }
+
+    function testGetNGO() public {
+       string memory nameOfNgo = "NGO";
+        address addressOfNgo = makeAddr("NGO");
+        bytes32 documentReference = bytes32("NGO");
+
+        ngoRegistry.registryNGO(nameOfNgo,addressOfNgo,documentReference);
+        ngoRegistry.getNGO(addressOfNgo); 
+    }
 }
