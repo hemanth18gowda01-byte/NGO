@@ -17,7 +17,7 @@ contract TestNGORegistry is Test {
         address addressOfNgo = makeAddr("NGO");
         bytes32 documentReference = bytes32("NGO");
 
-        ngoRegistry.registryNGO(nameOfNgo,addressOfNgo,documentReference);
+        ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
     }
 
     function testUpdateRegistryNGO() public {
@@ -25,9 +25,9 @@ contract TestNGORegistry is Test {
         address addressOfNgo = makeAddr("NGO");
         bytes32 documentReference = bytes32("NGO");
 
-        ngoRegistry.registryNGO(nameOfNgo,addressOfNgo,documentReference);
+        ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
         vm.prank(addressOfNgo);
-        ngoRegistry.updateRegistryNGO("NGOanimal",bytes32("NGOanimal"),addressOfNgo);
+        ngoRegistry.updateRegistryNGO("NGOanimal", bytes32("NGOanimal"), addressOfNgo);
     }
 
     function testSetNGOVerficationOfInput() public {
@@ -35,7 +35,7 @@ contract TestNGORegistry is Test {
         address addressOfNgo = makeAddr("NGO");
         bytes32 documentReference = bytes32("NGO");
 
-        ngoRegistry.registryNGO(nameOfNgo,addressOfNgo,documentReference);
+        ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
 
         ngoRegistry.setNGOVerficationOfInput(addressOfNgo);
     }
@@ -45,29 +45,29 @@ contract TestNGORegistry is Test {
         address addressOfNgo = makeAddr("NGO");
         bytes32 documentReference = bytes32("NGO");
 
-        ngoRegistry.registryNGO(nameOfNgo,addressOfNgo,documentReference);
+        ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
 
         vm.prank(msg.sender);
-        ngoRegistry.setFinalVerfication(addressOfNgo,NGORegistry.VerificationStatus.Success);
+        ngoRegistry.setFinalVerfication(addressOfNgo, NGORegistry.VerificationStatus.Success);
     }
 
-    function testSetNGOActive() public{
+    function testSetNGOActive() public {
         string memory nameOfNgo = "NGO";
         address addressOfNgo = makeAddr("NGO");
         bytes32 documentReference = bytes32("NGO");
 
-        ngoRegistry.registryNGO(nameOfNgo,addressOfNgo,documentReference);
+        ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
 
         vm.prank(msg.sender);
         ngoRegistry.setNGOActive(addressOfNgo);
     }
 
     function testGetNGO() public {
-       string memory nameOfNgo = "NGO";
+        string memory nameOfNgo = "NGO";
         address addressOfNgo = makeAddr("NGO");
         bytes32 documentReference = bytes32("NGO");
 
-        ngoRegistry.registryNGO(nameOfNgo,addressOfNgo,documentReference);
-        ngoRegistry.getNGO(addressOfNgo); 
+        ngoRegistry.registryNGO(nameOfNgo, addressOfNgo, documentReference);
+        ngoRegistry.getNGO(addressOfNgo);
     }
 }

@@ -55,7 +55,6 @@ contract NGORegistry {
                 activeStatus: false,
                 blockTime: block.timestamp
             });
-            
         } else {
             revert NGOregistry__InvalidInputs();
         }
