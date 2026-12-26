@@ -11,10 +11,7 @@ import {ResourceRegistry} from "../src/ResourceRegistry.sol";
 import {VolunteerRegistry} from "../src/VolunteerRegistry.sol";
 
 contract DeployAll is Script {
-    function run()
-        external
-        returns (NGORegistry, CampaignManager, DonationVault, FundAllocation, ResourceRegistry, VolunteerRegistry)
-    {
+    function run() external returns(NGORegistry,CampaignManager,DonationVault,FundAllocation,ResourceRegistry,VolunteerRegistry){
         uint256 deployerPrivateKey = uint256(vm.envUint("PRIVATE_KEY"));
 
         vm.startBroadcast(deployerPrivateKey);
@@ -36,6 +33,7 @@ contract DeployAll is Script {
         console2.log("ResourceRegistry:", address(resourceRegistry));
         console2.log("VolunteerRegistry:", address(volunteerRegistry));
 
-        return (ngoRegistry, campaignManager, donationVault, fundAllocation, resourceRegistry, volunteerRegistry);
+        return (ngoRegistry,campaignManager,donationVault,fundAllocation,resourceRegistry,volunteerRegistry);
+
     }
 }
