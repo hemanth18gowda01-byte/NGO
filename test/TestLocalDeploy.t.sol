@@ -20,7 +20,8 @@ contract TestLocalDeploy is Test {
 
     function setUp() public {
         DeployLocal deployer = new DeployLocal();
-        (ngoRegistry, campaignManager, donationVault, fundAllocation, resourceRegistry, volunteerRegistry) = deployer.run();
+        (ngoRegistry, campaignManager, donationVault, fundAllocation, resourceRegistry, volunteerRegistry) =
+            deployer.run();
     }
 
     function testDeployedAddressIsNotZero() public view {

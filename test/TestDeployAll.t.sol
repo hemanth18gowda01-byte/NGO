@@ -10,8 +10,7 @@ import {FundAllocation} from "../src/FundAllocation.sol";
 import {ResourceRegistry} from "../src/ResourceRegistry.sol";
 import {VolunteerRegistry} from "../src/VolunteerRegistry.sol";
 
-contract TestLocalDeploy is Test{
-
+contract TestLocalDeploy is Test {
     NGORegistry public ngoRegistry;
     CampaignManager public campaignManager;
     DonationVault public donationVault;
@@ -21,16 +20,15 @@ contract TestLocalDeploy is Test{
 
     function setUp() public {
         DeployAll deployer = new DeployAll();
-        (ngoRegistry,campaignManager,donationVault,fundAllocation,resourceRegistry,volunteerRegistry) = deployer.run();
+        (ngoRegistry, campaignManager, donationVault, fundAllocation, resourceRegistry, volunteerRegistry) = deployer.run();
     }
 
     function testDeployedAddressIsNotZero() public view {
-        assert(address(ngoRegistry)!=address(0));
-        assert(address(campaignManager)!=address(0));
-        assert(address(donationVault)!=address(0));
-        assert(address(fundAllocation)!=address(0));
-        assert(address(resourceRegistry)!=address(0));
-        assert(address(volunteerRegistry)!=address(0));
-
+        assert(address(ngoRegistry) != address(0));
+        assert(address(campaignManager) != address(0));
+        assert(address(donationVault) != address(0));
+        assert(address(fundAllocation) != address(0));
+        assert(address(resourceRegistry) != address(0));
+        assert(address(volunteerRegistry) != address(0));
     }
 }
