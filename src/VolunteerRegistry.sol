@@ -154,7 +154,8 @@ contract VolunteerRegistry {
     function getOpportunity(bytes32 _opportunityId) public view returns (OpportunityInfo memory) {
         return opportunityIdToInfo[_opportunityId];
     }
-    function getGovernment() public view returns(address){
+
+    function getGovernment() public view returns (address) {
         return governmentAddress;
     }
 }

@@ -12,7 +12,6 @@ contract TestVolunteerRegistry is Test {
     VolunteerRegistry private volunteerRegistry;
     address private ngo = makeAddr("volunteer NGO");
     address private volunteer = makeAddr("volunteer");
-    
 
     function setUp() public {
         ngoRegistry = new NGORegistry();
@@ -78,10 +77,10 @@ contract TestVolunteerRegistry is Test {
         volunteerRegistry.setNGOStatus(ngo, true);
     }
 
-    function testSetNGO() public{
+    function testSetNGO() public {
         address gov = volunteerRegistry.getGovernment();
         vm.prank(gov);
-        volunteerRegistry.setNGOStatus(ngo,false);
+        volunteerRegistry.setNGOStatus(ngo, false);
     }
 
     function testTransferGovernment() public {
@@ -89,7 +88,7 @@ contract TestVolunteerRegistry is Test {
         vm.startPrank(gov);
         volunteerRegistry.transferGovernment(msg.sender);
         address govern = volunteerRegistry.getGovernment();
-        assertEq(govern,msg.sender);
+        assertEq(govern, msg.sender);
         vm.stopPrank();
     }
 }
