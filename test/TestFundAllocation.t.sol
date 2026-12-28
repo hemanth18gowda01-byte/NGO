@@ -92,4 +92,28 @@ contract TestFundAllocation is Test {
         assert(uint256(status3) == uint256(FundAllocation.FundAllocationStatus.Released));
         vm.stopPrank();
     }
+
+    function testGetAllocation() public {
+        uint256 amount = 1 ether;
+        bytes32 documentReference = bytes32("NGO");
+        bytes32 allocationId =
+            keccak256(abi.encodePacked(campaignId, recipient, amount, documentReference, block.timestamp));
+
+        vm.prank(ngo);
+        fundAllocation.proposeAllocation(campaignId, recipient, amount, documentReference);
+
+        (
+            ,
+            bytes32 campaignID,
+            address addressOfNGO,
+            address recipientWalletAddress,
+            uint256 proposedAmount,,
+            FundAllocation.FundAllocationStatus fundAllocationStatus
+        ) = fundAllocation.getAllocation(allocationId);
+        assertEq(campaignID, campaignId);
+        assertEq(addressOfNGO, ngo);
+        assertEq(recipientWalletAddress, recipient);
+        assertEq(proposedAmount, amount);
+        assertEq(uint256(fundAllocationStatus), uint256(FundAllocation.FundAllocationStatus.Pending));
+    }
 }
