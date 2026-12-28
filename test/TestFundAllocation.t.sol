@@ -31,12 +31,19 @@ contract TestFundAllocation is Test {
         vm.prank(ngo);
         fundAllocation.proposeAllocation(campaignId, recipient, amount, documentReference);
 
-        FundAllocation.FundAllocationInfo memory allocation = fundAllocation.getAllocation(allocationId);
-        assertEq(allocation.campaignId, campaignId);
-        assertEq(allocation.addressOfNGO, ngo);
-        assertEq(allocation.recipientWalletAddress, recipient);
-        assertEq(allocation.proposedAmount, amount);
-        assertEq(uint256(allocation.fundAllocationStatus), uint256(FundAllocation.FundAllocationStatus.Pending));
+        (
+            ,
+            bytes32 campaignID,
+            address addressOfNGO,
+            address recipientWalletAddress,
+            uint256 proposedAmount,,
+            FundAllocation.FundAllocationStatus fundAllocationStatus
+        ) = fundAllocation.getAllocation(allocationId);
+        assertEq(campaignID, campaignId);
+        assertEq(addressOfNGO, ngo);
+        assertEq(recipientWalletAddress, recipient);
+        assertEq(proposedAmount, amount);
+        assertEq(uint256(fundAllocationStatus), uint256(FundAllocation.FundAllocationStatus.Pending));
     }
 
     function testOtherAccountCannotProposeAllocation() public {
@@ -64,5 +71,25 @@ contract TestFundAllocation is Test {
 
         vm.prank(ngo);
         campaignManager.createCampaign(name, documentReference, target, startTime, endTime);
+    }
+
+    function testFundAllocationStatus() public {
+        uint256 amount = 1 ether;
+        bytes32 documentReference = bytes32("NGO");
+        bytes32 allocationId =
+            keccak256(abi.encodePacked(campaignId, recipient, amount, documentReference, block.timestamp));
+
+        vm.startPrank(ngo);
+        fundAllocation.proposeAllocation(campaignId, recipient, amount, documentReference);
+        fundAllocation.approveAllocation(allocationId);
+        (,,,,,, FundAllocation.FundAllocationStatus status1) = fundAllocation.getAllocation(allocationId);
+        assert(uint256(status1) == uint256(FundAllocation.FundAllocationStatus.Approved));
+        fundAllocation.rejectAllocation(allocationId);
+        (,,,,,, FundAllocation.FundAllocationStatus status2) = fundAllocation.getAllocation(allocationId);
+        assert(uint256(status2) == uint256(FundAllocation.FundAllocationStatus.Rejected));
+        fundAllocation.releaseAllocation(allocationId);
+        (,,,,,, FundAllocation.FundAllocationStatus status3) = fundAllocation.getAllocation(allocationId);
+        assert(uint256(status3) == uint256(FundAllocation.FundAllocationStatus.Released));
+        vm.stopPrank();
     }
 }

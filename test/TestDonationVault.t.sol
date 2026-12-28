@@ -85,7 +85,18 @@ contract TestDonationVault is Test {
         vm.stopPrank();
     }
 
-    function testGetDonation() public {}
+    function testGetDonation() public {
+        vm.deal(donor, amount);
+        vm.prank(donor);
+        donationVault.donate{value: amount}(campaignId, amount);
+        donationVault.getDonation(campaignId);
+    }
 
-    function testGetcampaignRaised() public {}
+    function testGetcampaignRaised() public {
+        vm.deal(donor, amount);
+        vm.prank(donor);
+        donationVault.donate{value: amount}(campaignId, amount);
+        uint256 donationAmount = donationVault.getCampaignRaised(campaignId);
+        assertEq(donationAmount, 1 ether);
+    }
 }

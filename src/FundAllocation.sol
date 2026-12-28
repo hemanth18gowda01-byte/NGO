@@ -30,6 +30,7 @@ contract FundAllocation {
     }
 
     mapping(bytes32 => FundAllocationInfo) public fundAllocationIdToInfo;
+    //propose allocation, approval allocation, reject allocation , release allocation , get allocation
 
     function proposeAllocation(
         bytes32 _campaignId,
@@ -69,7 +70,19 @@ contract FundAllocation {
         fundAllocationIdToInfo[_allocationId].fundAllocationStatus = FundAllocationStatus.Released;
     }
 
-    function getAllocation(bytes32 _allocationId) public view returns (FundAllocationInfo memory) {
-        return fundAllocationIdToInfo[_allocationId];
+    function getAllocation(bytes32 _allocationId)
+        public
+        view
+        returns (bytes32, bytes32, address, address, uint256, bytes32, FundAllocationStatus)
+    {
+        return (
+            fundAllocationIdToInfo[_allocationId].allocationId,
+            fundAllocationIdToInfo[_allocationId].campaignId,
+            fundAllocationIdToInfo[_allocationId].addressOfNGO,
+            fundAllocationIdToInfo[_allocationId].recipientWalletAddress,
+            fundAllocationIdToInfo[_allocationId].proposedAmount,
+            fundAllocationIdToInfo[_allocationId].documentReference,
+            fundAllocationIdToInfo[_allocationId].fundAllocationStatus
+        );
     }
 }
