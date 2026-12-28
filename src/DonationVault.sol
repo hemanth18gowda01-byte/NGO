@@ -32,6 +32,7 @@ contract DonationVault {
     }
 
     mapping(address => DonationInfo) public donationIdToInfo;
+    //donate , request to refund , get donation , get campaign raised
 
     function donate(bytes32 _campaignId, uint256 _amount) public payable {
         if (_amount == 0 || msg.value != _amount) revert DonationVault__InvalidDonation();
@@ -53,16 +54,13 @@ contract DonationVault {
             timestamp: block.timestamp,
             refundStatus: RefundStatus.Null
         });
-        (bool success,) = addressOfNGOToDonate.call{value: _amount}("");
-        if (!success) {
-            revert DonationVault__PaymentFailed();
-        }
     }
 
     function requestRefund(uint256 _amount) public {
-        donationIdToInfo[msg.sender].donatedAmount -= _amount;
+        uint256 amount = (donationIdToInfo[msg.sender].donatedAmount - _amount);
         if (donationIdToInfo[msg.sender].donatedAmount > 0) {
-            (bool success,) = msg.sender.call{value: _amount}("");
+            donationIdToInfo[msg.sender].donatedAmount -= amount;
+            (bool success,) = msg.sender.call{value: amount}("");
             if (!success) {
                 revert DonationVault__RefundFailed();
             }

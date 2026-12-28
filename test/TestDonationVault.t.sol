@@ -2,6 +2,7 @@
 pragma solidity ^0.8.35;
 
 import {Test} from "forge-std/Test.sol";
+import {console2} from "forge-std/console2.sol";
 import {NGORegistry} from "../src/NGORegistry.sol";
 import {CampaignManager} from "../src/CampaignManager.sol";
 import {DonationVault} from "../src/DonationVault.sol";
@@ -14,6 +15,7 @@ contract TestDonationVault is Test {
     address private donor = makeAddr("donor");
     bytes32 private campaignId;
     uint256 private amount = 1 ether;
+    uint256 private refund = 0.5 ether;
 
     function setUp() public {
         ngoRegistry = new NGORegistry();
@@ -39,7 +41,6 @@ contract TestDonationVault is Test {
         vm.prank(donor);
         donationVault.donate{value: amount}(campaignId, amount);
 
-        assertEq(ngo.balance, amount);
         assertEq(campaignManager.getCampaign(campaignId).balanceAmount, amount);
         (,,,, uint256 donatedAmount,,) = donationVault.donationIdToInfo(donor);
         assertEq(donatedAmount, amount);
@@ -75,4 +76,16 @@ contract TestDonationVault is Test {
         ngoRegistry.setFinalVerfication(ngo, NGORegistry.VerificationStatus.Success);
         ngoRegistry.setNGOActive(ngo);
     }
+
+    function testRequestToRefund() public {
+        vm.deal(donor, amount);
+        vm.startPrank(donor);
+        donationVault.donate{value: amount}(campaignId, amount);
+        donationVault.requestRefund(refund);
+        vm.stopPrank();
+    }
+
+    function testGetDonation() public {}
+
+    function testGetcampaignRaised() public {}
 }
