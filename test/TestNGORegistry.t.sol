@@ -40,6 +40,51 @@ contract TestNGORegistry is Test {
         ngoRegistry.setNGOVerficationOfInput(addressOfNgo);
     }
 
+    function testVerificationRejectsRecordWithClearedDocumentReference() public {
+        address addressOfNgo = makeAddr("NGO with cleared document");
+        ngoRegistry.registryNGO("NGO", addressOfNgo, bytes32("NGO"));
+
+        bytes32 registrySlot = keccak256(abi.encode(addressOfNgo, uint256(1)));
+        vm.store(address(ngoRegistry), bytes32(uint256(registrySlot) + 2), bytes32(0));
+
+        bytes32 documentReference = ngoRegistry.setNGOVerficationOfInput(addressOfNgo);
+        (,,, NGORegistry.VerificationStatus status,,) = ngoRegistry.getNGO(addressOfNgo);
+
+        assertEq(documentReference, bytes32(0));
+        assertEq(uint256(status), uint256(NGORegistry.VerificationStatus.Rejected));
+    }
+
+    function testVerificationRejectsRecordAlreadyPending() public {
+        address addressOfNgo = makeAddr("already pending NGO");
+        ngoRegistry.registryNGO("NGO", addressOfNgo, bytes32("NGO"));
+        ngoRegistry.setNGOVerficationOfInput(addressOfNgo);
+
+        ngoRegistry.setNGOVerficationOfInput(addressOfNgo);
+        (,,, NGORegistry.VerificationStatus status,,) = ngoRegistry.getNGO(addressOfNgo);
+
+        assertEq(uint256(status), uint256(NGORegistry.VerificationStatus.Rejected));
+    }
+
+    function testVerificationRejectsAlreadyActiveNGO() public {
+        address addressOfNgo = makeAddr("active NGO");
+        ngoRegistry.registryNGO("NGO", addressOfNgo, bytes32("NGO"));
+        ngoRegistry.setNGOVerficationOfInput(addressOfNgo);
+        address government = ngoRegistry.governmentAddress();
+        vm.prank(government);
+        ngoRegistry.setFinalVerfication(addressOfNgo, NGORegistry.VerificationStatus.Success);
+        vm.prank(government);
+        ngoRegistry.setNGOActive(addressOfNgo);
+
+        bytes32 registrySlot = keccak256(abi.encode(addressOfNgo, uint256(1)));
+        vm.store(address(ngoRegistry), bytes32(uint256(registrySlot) + 3), bytes32(uint256(1) << 8));
+
+        ngoRegistry.setNGOVerficationOfInput(addressOfNgo);
+        (,,, NGORegistry.VerificationStatus status, bool active,) = ngoRegistry.getNGO(addressOfNgo);
+
+        assertEq(uint256(status), uint256(NGORegistry.VerificationStatus.Rejected));
+        assertTrue(active);
+    }
+
     function testsetFinalVerfication() public {
         string memory nameOfNgo = "NGO";
         address addressOfNgo = makeAddr("NGO");
@@ -128,5 +173,30 @@ contract TestNGORegistry is Test {
         vm.prank(govr1);
         vm.expectRevert(NGORegistry.NGOregistry__OnlyGovernment.selector);
         ngoRegistry.transferGovernment(govr2);
+    }
+
+    function testOnlyNGOCannotBeBypassedWhenUpdatingAnotherRecord() public {
+        address addressOfNgo = makeAddr("registered NGO");
+        ngoRegistry.registryNGO("NGO", addressOfNgo, bytes32("NGO"));
+
+        vm.prank(makeAddr("impostor"));
+        vm.expectRevert(NGORegistry.NGOregistry__OnlyNGO.selector);
+        ngoRegistry.updateRegistryNGO("Changed NGO", bytes32("changed"), addressOfNgo);
+    }
+
+    function testOnlyGovernmentCannotBeBypassedForFinalVerification() public {
+        address addressOfNgo = makeAddr("pending NGO");
+        ngoRegistry.registryNGO("NGO", addressOfNgo, bytes32("NGO"));
+        ngoRegistry.setNGOVerficationOfInput(addressOfNgo);
+
+        vm.prank(makeAddr("impostor government"));
+        (bool success, bytes memory revertData) = address(ngoRegistry)
+            .call(
+                abi.encodeWithSelector(
+                    NGORegistry.setFinalVerfication.selector, addressOfNgo, NGORegistry.VerificationStatus.Success
+                )
+            );
+        assertFalse(success);
+        assertEq(revertData, abi.encodeWithSelector(NGORegistry.NGOregistry__OnlyGovernment.selector));
     }
 }

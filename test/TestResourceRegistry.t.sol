@@ -34,6 +34,11 @@ contract TestResourceRegistry is Test {
         assertTrue(resource.statusOfResource);
     }
 
+    function testConstructorRejectsZeroNGORegistry() public {
+        vm.expectRevert(ResourceRegistry.ResourceRegistry__InvalidInput.selector);
+        new ResourceRegistry(address(0));
+    }
+
     function testUnregisteredAccountCannotRegisterResource() public {
         vm.prank(makeAddr("unregistered"));
         vm.expectRevert(ResourceRegistry.ResourceRegistry__InvalidInput.selector);

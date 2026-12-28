@@ -85,6 +85,18 @@ contract TestDonationVault is Test {
         vm.stopPrank();
     }
 
+    function testRefundRevertsWhenRecipientRejectsETH() public {
+        vm.deal(address(this), amount);
+        donationVault.donate{value: amount}(campaignId, amount);
+
+        vm.expectRevert(DonationVault.DonationVault__RefundFailed.selector);
+        donationVault.requestRefund(refund);
+    }
+
+    receive() external payable {
+        revert();
+    }
+
     function testGetDonation() public {
         vm.deal(donor, amount);
         vm.prank(donor);

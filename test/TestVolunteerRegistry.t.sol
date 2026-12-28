@@ -30,6 +30,29 @@ contract TestVolunteerRegistry is Test {
         assertTrue(info.volunteerId != bytes32(0));
     }
 
+    function testGetVolunteerByAddressAndUnknownOpportunity() public {
+        vm.prank(volunteer);
+        volunteerRegistry.registerVolunteer();
+
+        VolunteerRegistry.VolunteerInfo memory info = volunteerRegistry.getVolunteer(volunteer);
+        assertEq(info.volunteerAddress, volunteer);
+        assertTrue(info.registrationStatus);
+
+        VolunteerRegistry.OpportunityInfo memory opportunity = volunteerRegistry.getOpportunity(bytes32(uint256(99)));
+        assertEq(opportunity.opportunityId, bytes32(0));
+        assertFalse(opportunity.status);
+        assertFalse(volunteerRegistry.hasConfirmedParticipation(bytes32(uint256(99)), volunteer));
+    }
+
+    function testVolunteerWithoutJoinedOpportunitiesGetsEmptyResult() public {
+        vm.prank(volunteer);
+        VolunteerRegistry.OpportunityInfo memory opportunity = volunteerRegistry.verifyParticipation();
+
+        assertEq(opportunity.opportunityId, bytes32(0));
+        assertEq(opportunity.addressOfNGO, address(0));
+        assertFalse(opportunity.status);
+    }
+
     function testVolunteerCannotRegisterTwice() public {
         vm.prank(volunteer);
         volunteerRegistry.registerVolunteer();
@@ -37,6 +60,34 @@ contract TestVolunteerRegistry is Test {
         vm.prank(volunteer);
         vm.expectRevert(VolunteerRegistry.VolunteerRegistry__AlreadyRegistered.selector);
         volunteerRegistry.registerVolunteer();
+    }
+
+    function testOnlyRegisteredNGOCanCreateOpportunity() public {
+        vm.prank(ngo);
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__OnlyNGO.selector);
+        volunteerRegistry.createOpportunity(bytes32(uint256(1)), 2);
+    }
+
+    function testOnlyRegisteredNGOCannotReadParticipationCount() public {
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__OnlyNGO.selector);
+        volunteerRegistry.verifyParticipation(bytes32(uint256(1)));
+    }
+
+    function testCreateOpportunityRejectsEmptyDescriptionAndParticipantCount() public {
+        volunteerRegistry.setNGOStatus(ngo, true);
+
+        vm.prank(ngo);
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__InvalidInput.selector);
+        volunteerRegistry.createOpportunity(bytes32(0), 2);
+
+        vm.prank(ngo);
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__InvalidInput.selector);
+        volunteerRegistry.createOpportunity(bytes32(uint256(1)), 0);
+    }
+
+    function testSetNGOStatusRejectsZeroAddress() public {
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__InvalidInput.selector);
+        volunteerRegistry.setNGOStatus(address(0), true);
     }
 
     function testRegisteredVolunteerCanJoinOpportunityAndGovernmentCanVerify() public {
@@ -61,6 +112,52 @@ contract TestVolunteerRegistry is Test {
         assertEq(volunteerRegistry.verifyParticipation(opportunityId), 1);
     }
 
+    function testVolunteerCannotJoinUnknownOpportunityOrJoinTwice() public {
+        volunteerRegistry.setNGOStatus(ngo, true);
+        vm.prank(ngo);
+        bytes32 opportunityId = volunteerRegistry.createOpportunity(bytes32(uint256(1)), 1);
+        vm.prank(volunteer);
+        volunteerRegistry.registerVolunteer();
+
+        vm.prank(volunteer);
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__InvalidInput.selector);
+        volunteerRegistry.joinOpportunity(bytes32(uint256(99)));
+
+        vm.prank(volunteer);
+        volunteerRegistry.joinOpportunity(opportunityId);
+        vm.prank(volunteer);
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__AlreadyJoined.selector);
+        volunteerRegistry.joinOpportunity(opportunityId);
+    }
+
+    function testOnlyGovernmentCanVerifyAndVerificationRequiresJoinedVolunteer() public {
+        volunteerRegistry.setNGOStatus(ngo, true);
+        vm.prank(ngo);
+        bytes32 opportunityId = volunteerRegistry.createOpportunity(bytes32(uint256(1)), 1);
+
+        vm.prank(ngo);
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__OnlyGovernment.selector);
+        volunteerRegistry.verifyParticipation(opportunityId, volunteer);
+
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__InvalidInput.selector);
+        volunteerRegistry.verifyParticipation(opportunityId, volunteer);
+    }
+
+    function testNGOCanReadZeroConfirmedParticipantsAndOtherNGOCannotReadCount() public {
+        address otherNGO = makeAddr("other NGO");
+        volunteerRegistry.setNGOStatus(ngo, true);
+        volunteerRegistry.setNGOStatus(otherNGO, true);
+        vm.prank(ngo);
+        bytes32 opportunityId = volunteerRegistry.createOpportunity(bytes32(uint256(1)), 1);
+
+        vm.prank(ngo);
+        assertEq(volunteerRegistry.verifyParticipation(opportunityId), 0);
+
+        vm.prank(otherNGO);
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__OnlyNGO.selector);
+        volunteerRegistry.verifyParticipation(opportunityId);
+    }
+
     function testUnregisteredVolunteerCannotJoinOpportunity() public {
         volunteerRegistry.setNGOStatus(ngo, true);
         vm.prank(ngo);
@@ -75,6 +172,15 @@ contract TestVolunteerRegistry is Test {
         vm.prank(ngo);
         vm.expectRevert(VolunteerRegistry.VolunteerRegistry__OnlyGovernment.selector);
         volunteerRegistry.setNGOStatus(ngo, true);
+    }
+
+    function testTransferGovernmentRejectsZeroAddressAndUnauthorizedCaller() public {
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__InvalidInput.selector);
+        volunteerRegistry.transferGovernment(address(0));
+
+        vm.prank(ngo);
+        vm.expectRevert(VolunteerRegistry.VolunteerRegistry__OnlyGovernment.selector);
+        volunteerRegistry.transferGovernment(makeAddr("new government"));
     }
 
     function testSetNGO() public {

@@ -13,7 +13,7 @@ contract NGORegistry {
     }
 
     modifier onlyGovernment() {
-        if (msg.sender != governmentAddress) revert NGOregistry__OnlyGovernment();
+        require(msg.sender == governmentAddress, NGOregistry__OnlyGovernment());
         _;
     }
 
